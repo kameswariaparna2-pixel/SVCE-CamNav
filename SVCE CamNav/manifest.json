@@ -1,0 +1,16 @@
+{
+  "name": "SVCE Premium Navigation",
+  "short_name": "SVCE Nav",
+  "description": "State-of-the-Art SVCE Campus Navigation",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ]
+}

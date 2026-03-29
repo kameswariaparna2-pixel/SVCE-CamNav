@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SVCE Premium Nav</title>
+
+    <!-- Leaflet & Routing -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ffffff">
+</head>
+<body>
+    <div id="app-container">
+        <!-- Floating Glassmorphism Header -->
+        <header class="glass-header">
+            <div class="header-inner">
+                <div class="brand">
+                    <div class="logo">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="feather feather-compass"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+                    </div>
+                    <h1>SVCE Nav</h1>
+                </div>
+
+                <div class="search-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="searchInput" placeholder="Search campus..." autocomplete="off">
+                </div>
+
+                <div class="action-buttons">
+                    <button id="locateMeBtn" class="glass-btn btn-circle" aria-label="Locate Me">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    </button>
+                    <button id="menuBtn" class="glass-btn btn-circle" aria-label="Menu">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="searchResults" class="search-results hidden">
+                <!-- Injected via JS -->
+            </div>
+        </header>
+
+        <!-- Leaflet Map Container -->
+        <main id="map"></main>
+
+        <!-- Premium Bottom Sheet -->
+        <div id="locationSheet" class="bottom-sheet hidden">
+            <div class="sheet-drag-handle"></div>
+            
+            <div class="sheet-content">
+                <div class="location-hero">
+                    <div class="image-wrapper">
+                        <img id="sheetImage" src="" alt="Location Image">
+                    </div>
+                </div>
+                
+                <div class="location-details">
+                    <h2 id="sheetTitle">Location Name</h2>
+                    <p id="sheetDesc">Location description.</p>
+                </div>
+
+                <!-- Transport routing metrics -->
+                <div id="routeMetrics" class="route-metrics hidden">
+                    <div class="total-distance">
+                        <span id="metricDistance">--</span> meters
+                    </div>
+                    <div class="transport-modes">
+                        <div class="mode" title="Walk">
+                            <div class="icon-circle walk">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="M12 22v-6l-2-2v-4l2-2h2l1 3 3 1"/><path d="M12 14v4l2 2"/></svg>
+                            </div>
+                            <span id="timeWalk">--</span>
+                        </div>
+                        <div class="mode" title="Bike">
+                            <div class="icon-circle bike">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
+                            </div>
+                            <span id="timeBike">--</span>
+                        </div>
+                        <div class="mode" title="Transit">
+                            <div class="icon-circle train">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="16" rx="2" ry="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/><path d="M8 15h0"/><path d="M16 15h0"/></svg>
+                            </div>
+                            <span id="timeTrain">--</span>
+                        </div>
+                        <div class="mode" title="Auto">
+                            <div class="icon-circle auto">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a2 2 0 0 0-1.6-.8H9.3a2 2 0 0 0-1.6.8L5 11l-5.16.86a1 1 0 0 0-.84.99V16h3m10 0a2 2 0 1 0-4 0m4 0a2 2 0 1 1-4 0m-8 0a2 2 0 1 0-4 0m4 0a2 2 0 1 1-4 0"/></svg>
+                            </div>
+                            <span id="timeAuto">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sheet-actions">
+                    <button id="closeSheetBtn" class="action-btn secondary">Close</button>
+                    <button id="directionsBtn" class="action-btn outline">Ext. Maps</button>
+                    <button id="routeBtn" class="action-btn primary">Find Route</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
